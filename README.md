@@ -1,228 +1,205 @@
 # Constrained Reinforcement Learning for Adaptive Data Quality Governance
 
-> **An Explainable Human-in-the-Loop Framework for Multi-Domain Enterprise Data Governance**
+> An explainable human-in-the-loop framework for multi-domain enterprise data governance.
 
----
+## Project highlights
+
+- Constrained reinforcement learning for adaptive enterprise data quality governance.
+- Dual-critic Deep Q-Network with an explicit governance-cost objective.
+- Runtime safety shield for preventing unsafe governance actions.
+- Explainable human-in-the-loop review with budget-aware escalation.
+- Multi-domain evaluation using financial, healthcare, and retail datasets.
+- Static, heuristic, contextual-bandit, and unconstrained-RL baselines.
+- Ablation, robustness, sensitivity, and statistical analyses.
+- Reproducible notebook-based experimental workflow.
 
 ## Overview
 
-This repository contains the implementation, experimental workflow, and reproducibility artifacts accompanying the research paper:
+This repository contains the implementation, experimental workflow, and reproducibility artifacts for the study:
 
 **Constrained Reinforcement Learning for Adaptive Data Quality Governance: An Explainable Human-in-the-Loop Framework and Multi-Domain Evaluation**
 
-The project introduces a governance-oriented reinforcement learning framework that autonomously adapts enterprise data quality policies while satisfying operational governance constraints. Unlike conventional data quality systems that rely on static validation rules, the proposed framework continuously learns governance decisions from streaming data, incorporates explicit safety constraints, and supports explainable human oversight.
+The framework formulates enterprise data quality governance as a constrained sequential decision problem. It learns adaptive governance actions from evolving data-quality conditions while accounting for operational utility, defect leakage, unnecessary quarantine, review burden, policy instability, and governance constraints.
 
-The framework is evaluated across multiple real-world enterprise datasets representing financial, healthcare, and retail domains.
+The implementation combines:
 
----
+1. a Gymnasium-compatible governance environment;
+2. deterministic and heuristic governance policies;
+3. contextual-bandit baselines;
+4. unconstrained Deep Q-Learning;
+5. constrained Deep Q-Learning with reward and governance-cost critics;
+6. a runtime safety shield;
+7. confidence-based human review;
+8. multi-seed ablation and sensitivity evaluation.
 
-## Research Motivation
+## Research motivation
 
-Enterprise data quality is traditionally maintained using manually designed validation rules and fixed governance policies. As enterprise data continuously evolves, these static approaches become increasingly difficult to maintain and often generate excessive manual review workloads or allow poor-quality records to propagate into downstream analytical systems.
+Enterprise data quality programs commonly depend on fixed validation rules and manually calibrated thresholds. These mechanisms can degrade when data distributions, defect profiles, governance priorities, or review capacity change.
 
-This research investigates whether constrained reinforcement learning can continuously optimize governance decisions while simultaneously:
+This study investigates whether a constrained reinforcement learning policy can adapt governance decisions while preserving explicit operational safeguards and meaningful human oversight.
 
-- maximizing operational data utility,
-- minimizing governance violations,
-- reducing unnecessary quarantine actions,
-- controlling human review workload,
-- maintaining explainable governance decisions.
+The governance agent selects among actions such as:
 
----
+- accept;
+- repair;
+- quarantine;
+- escalate;
+- tighten threshold;
+- relax threshold;
+- retain the current policy.
 
-## Research Contributions
+The objective is to maximize usable data and operational value while minimizing defect leakage, unnecessary quarantine, review burden, unsafe decisions, and unstable policy changes.
 
-The proposed framework introduces several contributions.
+## Main contributions
 
-### 1. Adaptive Governance Environment
+### Adaptive governance environment
 
-A custom Gymnasium-compatible governance environment models enterprise data quality decision making as a constrained sequential decision problem.
+A custom sequential environment represents data-quality metrics, drift, uncertainty, governance risk, review capacity, and recent governance history.
 
-### 2. Constrained Reinforcement Learning
+### Constrained reinforcement learning
 
-A dual-critic Deep Q-Network learns governance policies while explicitly enforcing governance-cost constraints using Lagrangian optimization.
+A dual-critic architecture separately estimates operational reward and governance cost. A non-negative Lagrange multiplier adapts during training to balance utility and constraint satisfaction.
 
-### 3. Runtime Safety Shield
+### Runtime safety shield
 
-A safety layer prevents unsafe governance actions before deployment, improving operational reliability.
+A governance shield blocks or replaces actions that violate predefined safety requirements before they are applied.
 
-### 4. Explainable Human-in-the-Loop Governance
+### Human-in-the-loop oversight
 
-Low-confidence governance decisions are automatically escalated for expert review. Human feedback is incorporated into future policy improvements while maintaining governance transparency.
+Low-confidence or high-risk decisions can be escalated to simulated expert review. The evaluation includes review budgets, disagreement, reviewer noise, oracle adjudication, and corrective overrides.
 
-### 5. Comprehensive Experimental Evaluation
+### Multi-domain evaluation
 
-The framework is evaluated using multiple enterprise datasets with:
+The framework is evaluated across financial, healthcare, and retail data using deterministic streams and controlled defect injection.
 
-- controlled defect injection,
-- streaming data simulation,
-- heuristic baselines,
-- contextual bandits,
-- unconstrained reinforcement learning,
-- constrained reinforcement learning,
-- human-in-the-loop governance,
-- robustness analysis,
-- sensitivity analysis,
-- statistical significance testing.
+### Reproducible reporting
 
----
+The workflow exports experiment manifests, transition logs, model checkpoints, integrity checks, statistical tests, publication tables, figures, and artifact hashes.
 
-# Repository Structure
+## Repository structure
 
 ```text
 adaptive-data-quality-governance-rl/
-
 ├── notebooks/
-│   ├── Paper3_01_Dataset_Profiling_and_Governance_Metadata.ipynb
-│   ├── Paper3_02_Sequential_Stream_and_Controlled_Defect_Simulation.ipynb
-│   ├── Paper3_03_Governance_Environment.ipynb
-│   ├── Paper3_04_Static_Heuristic_and_Contextual_Bandit_Baselines.ipynb
-│   ├── Paper3_05_Unconstrained_DQN.ipynb
-│   ├── Paper3_06_Constrained_DQN_and_Safety_Shield.ipynb
-│   ├── Paper3_07_Human_in_the_Loop_Governance.ipynb
-│   ├── Paper3_08_Ablation_Robustness_and_Sensitivity_Analysis.ipynb
-│   └── Paper3_09_Final_Results_Tables_and_Publication_Figures.ipynb
-
 ├── data/
 │   ├── raw/
 │   ├── processed/
 │   ├── streams/
 │   └── metadata/
-
 ├── outputs/
 │   ├── figures/
 │   ├── tables/
 │   ├── logs/
 │   ├── models/
 │   └── final/
-
 ├── docs/
 ├── images/
-└── README.md
+├── README.md
+├── requirements.txt
+├── environment.yml
+├── reproducibility.md
+├── CITATION.cff
+├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── CHANGELOG.md
 ```
 
----
+## Experimental workflow
 
-# Experimental Workflow
+Run the notebooks in the following order:
 
-The complete experimental pipeline consists of nine sequential notebooks.
+| Stage | Notebook | Purpose |
+|---:|---|---|
+| 1 | `01_Dataset_Profiling_and_Governance_Metadata.ipynb` | Dataset profiling, schema checks, semantic missingness, and governance metadata |
+| 2 | `02_Sequential_Stream_and_Controlled_Defect_Simulation.ipynb` | Deterministic stream construction and controlled defect injection |
+| 3 | `03_Governance_Environment.ipynb` | Governance state, action, reward, constraints, and safety-shield implementation |
+| 4 | `04_Static_Heuristic_and_Contextual_Bandit_Baselines.ipynb` | Static, heuristic, and contextual-bandit baselines |
+| 5 | `05_Unconstrained_DQN.ipynb` | Unconstrained Deep Q-Network baseline |
+| 6 | `06_Constrained_DQN_and_Safety_Shield.ipynb` | Dual-critic constrained DQN and runtime safety shield |
+| 7 | `07_Human_in_the_Loop_Governance.ipynb` | Review escalation, expert feedback, and correction analysis |
+| 8 | `08_Ablation_Robustness_and_Sensitivity_Analysis.ipynb` | Component ablations, multi-seed robustness, and sensitivity studies |
+| 9 | `09_Final_Results_and_Publication_Figures.ipynb` | Consolidated tables, figures, rankings, integrity checks, and reproducibility manifest |
 
-| Notebook | Purpose |
-|-----------|---------|
-| 01 | Dataset profiling and governance metadata generation |
-| 02 | Sequential streaming data generation and controlled defect simulation |
-| 03 | Custom governance environment |
-| 04 | Static, heuristic, and contextual bandit baselines |
-| 05 | Unconstrained Deep Q-Network baseline |
-| 06 | Constrained Deep Q-Network with safety shield |
-| 07 | Human-in-the-loop governance |
-| 08 | Ablation, robustness, and sensitivity analysis |
-| 09 | Final publication tables, figures, and reproducibility artifacts |
+## Datasets
 
-Each notebook is designed to execute independently while producing artifacts consumed by subsequent stages.
+The evaluation uses three publicly available datasets:
 
----
+| Domain | Dataset | Primary role |
+|---|---|---|
+| Financial services | Bank Marketing | Customer and campaign data-quality governance |
+| Healthcare | Diabetes 130-US Hospitals | Clinical and administrative data-quality governance |
+| Retail | Online Retail II | Transactional data-quality governance |
 
-# Datasets
+Raw third-party datasets are not redistributed unless their original licenses explicitly permit redistribution. See [`data/README.md`](data/README.md).
 
-The experimental evaluation includes three publicly available enterprise datasets.
+## Installation
 
-| Domain | Dataset |
-|---------|----------|
-| Financial | Bank Marketing |
-| Healthcare | Diabetes 130-US Hospitals |
-| Retail | Online Retail II |
-
-Additional governance metadata and simulated streaming datasets are generated automatically during preprocessing.
-
----
-
-# Experimental Features
-
-The framework supports:
-
-- Governance-aware reinforcement learning
-- Runtime safety constraints
-- Human-in-the-loop decision making
-- Explainable governance actions
-- Streaming data simulation
-- Controlled defect injection
-- Cross-domain evaluation
-- Statistical significance testing
-- Reproducible experimentation
-
----
-
-# Installation
+### pip
 
 ```bash
 git clone https://github.com/kallamrameshbabu/adaptive-data-quality-governance-rl.git
-
 cd adaptive-data-quality-governance-rl
-
+python -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
----
+On Windows PowerShell:
 
-# Reproducing the Experiments
-
-Execute the notebooks sequentially.
-
-```
-01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-Notebook 09 automatically generates:
+### Conda
 
-- publication-quality tables,
-- publication figures,
-- statistical summaries,
-- reproducibility manifests,
-- artifact inventories,
-- manuscript-ready result statements.
+```bash
+conda env create -f environment.yml
+conda activate adaptive-dq-governance
+```
 
----
+## Reproducing the experiments
 
-# Research Impact
+1. Place source datasets in `data/raw/`.
+2. Confirm filenames and paths expected by the first notebook.
+3. Execute notebooks 1 through 9 in sequence.
+4. Review the integrity-check table produced by every notebook.
+5. Confirm that all final integrity checks are `True`.
+6. Use the files under `outputs/final/` for manuscript tables, figures, and reproducibility records.
 
-This work demonstrates that adaptive reinforcement learning can be integrated into enterprise data governance while maintaining explicit operational safety constraints and explainable human oversight.
+Detailed instructions are available in [`reproducibility.md`](reproducibility.md).
 
-The proposed framework is intended for:
+## Expected final artifacts
 
-- enterprise data platforms,
-- cloud lakehouses,
-- governance-aware analytics,
-- trustworthy AI systems,
-- adaptive data quality management.
+The reporting workflow produces:
 
----
+- final method-comparison tables;
+- domain-level results;
+- constrained versus unconstrained RL comparisons;
+- human-in-the-loop results;
+- ablation and robustness summaries;
+- statistical significance tables;
+- publication-ready figures;
+- a consolidated Excel workbook;
+- manuscript-ready result statements;
+- an artifact inventory with SHA-256 hashes;
+- a reproducibility manifest;
+- final integrity checks.
 
-# Citation
+## Scope and limitations
 
-If you use this repository, please cite the associated research paper once published.
+The implementation evaluates adaptive governance under controlled sequential streams and simulated defects. Human review is modeled through configurable reviewer behavior rather than a prospective user study. The framework is intended as a research prototype and should not be deployed in production without domain-specific validation, security review, monitoring, and human accountability controls.
 
-A formal BibTeX citation will be added after publication.
+## Citation
 
----
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff). A journal citation and DOI should be added after publication.
 
-# License
+## License
 
-This repository is released under the MIT License.
+Source code and original documentation are released under the MIT License. Third-party datasets remain subject to their respective licenses and terms.
 
----
+## Author
 
-# Contact
-
-**Ramesh Babu Kallam**
-
-Independent Researcher
-
-Research interests:
-
-- Trustworthy AI
-- Data Quality
-- Enterprise Data Governance
-- Reinforcement Learning
-- Cloud Data Platforms
-- Explainable AI
+**Ramesh Babu Kallam**  
+ORCID: [0009-0008-5220-1775](https://orcid.org/0009-0008-5220-1775)

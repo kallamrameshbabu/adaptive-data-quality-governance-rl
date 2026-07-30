@@ -1,0 +1,19 @@
+name: adaptive-dq-governance
+channels:
+  - conda-forge
+  - pytorch
+dependencies:
+  - python=3.11
+  - numpy>=1.26,<3
+  - pandas>=2.1,<3
+  - scipy>=1.11,<2
+  - scikit-learn>=1.3,<2
+  - matplotlib>=3.8,<4
+  - gymnasium>=0.29,<2
+  - pytorch>=2.1,<3
+  - openpyxl>=3.1,<4
+  - pyarrow>=14,<20
+  - jupyterlab>=4,<5
+  - notebook>=7,<8
+  - ipykernel>=6.25,<7
+  - tqdm>=4.66,<5
